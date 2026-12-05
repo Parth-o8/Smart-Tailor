@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Edit Shop — SmartTailor{% endblock %}
+{% block content %}
+
+<div class="page-header fade-up">
+    <div>
+        <h4>✏️ Edit Shop Profile</h4>
+        <p class="text-muted mb-0 small">Update your shop details and image</p>
+    </div>
+    <a href="/tailor/dashboard" class="btn btn-outline-secondary btn-sm">← Back to Dashboard</a>
+</div>
+
+<div class="card fade-up" style="max-width:700px;margin:0 auto;">
+    <div class="card-body p-4">
+        <form method="POST" action="/tailor/edit-shop" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Shop Name</label>
+                <input type="text" name="shop_name" class="form-control" required value="{{ shop['shop_name'] }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Location / Address</label>
+                <input type="text" name="location" class="form-control" required value="{{ shop['location'] }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Description <span class="text-muted">(optional)</span></label>
+                <textarea name="description" class="form-control" rows="4">{{ shop['description'] or '' }}</textarea>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Shop Image <span class="text-muted">(optional)</span></label>
+                <input type="file" name="image" class="form-control" accept="image/*">
+            </div>
+            {% if shop['image_filename'] %}
+                <div class="mb-3">
+                    <label class="form-label">Current Image</label>
+                    <div>
+                        <img src="/static/uploads/{{ shop['image_filename'] }}" alt="Shop Image" class="img-fluid rounded" style="max-height:250px;">
+                    </div>
+                </div>
+            {% endif %}
+            <button type="submit" class="btn btn-danger w-100">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Browse Tailors — SmartTailor{% endblock %}
+{% block content %}
+
+<div class="page-header fade-up">
+    <div>
+        <h4>👋 Welcome, {{ user_name }}!</h4>
+        <p class="text-muted mb-0 small">Find the perfect tailor for your needs</p>
+    </div>
+    <a href="/my-appointments" class="btn btn-outline-danger btn-sm">📅 My Appointments</a>
+</div>
+
+<!-- Search -->
+<form method="GET" action="/customer/dashboard" class="mb-4 search-bar fade-up">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control"
+            placeholder="Search by shop name or location..."
+            value="{{ search_query }}">
+        <button class="btn btn-danger" type="submit">Search</button>
+        {% if search_query %}
+            <a href="/customer/dashboard" class="btn btn-outline-secondary">✕ Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if shops %}
+<div class="row g-4">
+    {% for shop in shops %}
+    <div class="col-md-4 fade-up">
+        <div class="card shop-card h-100">
+
+            {% if shop['image_filename'] %}
+                <div style="overflow:hidden;">
+                    <img src="/static/uploads/{{ shop['image_filename'] }}"
+                        class="card-img-top" alt="Shop Image">
+                </div>
+            {% else %}
+                <div class="placeholder-img">✂️</div>
+            {% endif %}
+
+            <div class="card-body">
+                <h5 class="card-title">{{ shop['shop_name'] }}</h5>
+                <p class="text-muted small mb-1">📍 {{ shop['location'] }}</p>
+
+                <div class="rating-stars mb-2">
+                    {% if shop['avg_rating'] %}
+                        {% for i in range(shop['avg_rating'] | int) %}⭐{% endfor %}
+                        <span class="text-muted small ms-1">{{ shop['avg_rating'] }}/5</span>
+                    {% else %}
+                        <span class="text-muted small">No ratings yet</span>
+                    {% endif %}
+                </div>
+
+                <p class="small text-muted mb-0">
+                    {{ (shop['description'] or 'No description provided.')[:80] }}{% if shop['description'] and shop['description']|length > 80 %}…{% endif %}
+                </p>
+            </div>
+
+            <div class="card-footer">
+                <a href="/shop/{{ shop['id'] }}" class="btn btn-outline-danger btn-sm w-100">View Shop →</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <span class="empty-icon">🔍</span>
+    {% if search_query %}
+        <p>No shops found for "<strong>{{ search_query }}</strong>"</p>
+        <a href="/customer/dashboard" class="btn btn-outline-danger btn-sm">Clear Search</a>
+    {% else %}
+        <p>No tailoring shops registered yet. Check back soon!</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

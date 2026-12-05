@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments — SmartTailor{% endblock %}
+{% block content %}
+
+<div class="page-header fade-up">
+    <div>
+        <h4>📅 My Appointments</h4>
+        <p class="text-muted mb-0 small">Track all your bookings</p>
+    </div>
+    <a href="/customer/dashboard" class="btn btn-outline-secondary btn-sm">← Browse Tailors</a>
+</div>
+
+{% if appointments %}
+
+<!-- Summary -->
+<div class="mb-4 d-flex gap-2 flex-wrap fade-up">
+    <span class="badge status-pending px-3 py-2">
+        ⏳ Pending: {{ appointments | selectattr('status', 'equalto', 'pending') | list | length }}
+    </span>
+    <span class="badge status-confirmed px-3 py-2">
+        ✔ Confirmed: {{ appointments | selectattr('status', 'equalto', 'confirmed') | list | length }}
+    </span>
+    <span class="badge status-cancelled px-3 py-2">
+        ✘ Cancelled: {{ appointments | selectattr('status', 'equalto', 'cancelled') | list | length }}
+    </span>
+</div>
+
+<div class="row g-3">
+    {% for appt in appointments %}
+    <div class="col-md-6 fade-up">
+        <div class="card h-100">
+
+            <div class="card-header
+                {% if appt['status'] == 'confirmed' %}bg-success text-white
+                {% elif appt['status'] == 'cancelled' %}bg-danger text-white
+                {% else %}bg-warning text-dark{% endif %}">
+                {% if appt['status'] == 'confirmed' %}✔ Confirmed
+                {% elif appt['status'] == 'cancelled' %}✘ Cancelled
+                {% else %}⏳ Pending Confirmation{% endif %}
+            </div>
+
+            <div class="card-body">
+                <h5 class="card-title">{{ appt['shop_name'] }}</h5>
+                <p class="mb-1 small text-muted">👤 Tailor: {{ appt['tailor_name'] }}</p>
+                <p class="mb-1">📅 <strong>{{ appt['date'] }}</strong> &nbsp;·&nbsp; <strong>{{ appt['time'] }}</strong></p>
+                {% if appt['notes'] %}
+                    <p class="mb-1 small text-muted">📝 {{ appt['notes'] }}</p>
+                {% endif %}
+                <p class="mb-0 small text-muted">Booked: {{ appt['created_at'][:10] }}</p>
+            </div>
+
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <a href="/shop/{{ appt['shop_id'] }}" class="btn btn-outline-danger btn-sm">View Shop</a>
+
+                {% if appt['status'] == 'pending' %}
+                <form method="POST" action="/my-appointments/{{ appt['id'] }}/cancel"
+                      onsubmit="return confirm('Cancel this appointment?')">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel</button>
+                </form>
+                {% endif %}
+
+                {% if appt['status'] == 'confirmed' %}
+                <a href="/shop/{{ appt['shop_id'] }}#reviews" class="btn btn-warning btn-sm">⭐ Review</a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state fade-up">
+    <span class="empty-icon">📭</span>
+    <p>You haven't booked any appointments yet.</p>
+    <a href="/customer/dashboard" class="btn btn-danger">Browse Tailors</a>
+</div>
+{% endif %}
+
+{% endblock %}

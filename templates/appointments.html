@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Appointments — SmartTailor{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h4>📋 Appointment Requests</h4>
+        <p class="text-muted mb-0 small">Manage incoming bookings for your shop</p>
+    </div>
+    <a href="/tailor/dashboard" class="btn btn-outline-secondary btn-sm">← Back to Shop</a>
+</div>
+
+{% if appointments %}
+<div class="card fade-up">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td class="text-muted small">{{ loop.index }}</td>
+                    <td><strong>{{ appt['customer_name'] }}</strong></td>
+                    <td>{{ appt['date'] }}</td>
+                    <td>{{ appt['time'] }}</td>
+                    <td class="text-muted small">{{ appt['notes'] or '—' }}</td>
+                    <td>
+                        <span class="badge
+                            {% if appt['status'] == 'confirmed' %}bg-success
+                            {% elif appt['status'] == 'cancelled' %}bg-danger
+                            {% else %}bg-warning text-dark{% endif %}">
+                            {{ appt['status'].capitalize() }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if appt['status'] == 'pending' %}
+                        <form method="POST" action="/appointment/{{ appt['id'] }}/update" style="display:inline;">
+                            <input type="hidden" name="status" value="confirmed">
+                            <button class="btn btn-success btn-sm me-1">✔</button>
+                        </form>
+                        <form method="POST" action="/appointment/{{ appt['id'] }}/update" style="display:inline;">
+                            <input type="hidden" name="status" value="cancelled">
+                            <button class="btn btn-outline-danger btn-sm">✘</button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<div class="empty-state fade-up">
+    <span class="empty-icon">📭</span>
+    <p>No appointment requests yet.</p>
+    <a href="/tailor/dashboard" class="btn btn-outline-danger btn-sm">Back to Dashboard</a>
+</div>
+{% endif %}
+
+{% endblock %}

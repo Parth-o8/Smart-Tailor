@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Register — SmartTailor{% endblock %}
+{% block content %}
+
+<div class="auth-wrapper">
+    <div class="auth-card fade-up">
+        <div class="auth-logo">✂️ SmartTailor</div>
+        <div class="auth-tagline">Create your account to get started</div>
+
+        <form method="POST" action="/register">
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" required placeholder="e.g. Rahul Patil">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" required placeholder="you@example.com">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="Create a password">
+            </div>
+            <div class="mb-4">
+                <label class="form-label">I am a...</label>
+                <select name="role" class="form-select" required>
+                    <option value="">— Select your role —</option>
+                    <option value="customer">👤 Customer — I want to find tailors</option>
+                    <option value="tailor">✂️ Tailor — I want to list my shop</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Create Account</button>
+        </form>
+
+        <div class="divider">or</div>
+        <p class="text-center small text-muted mb-0">
+            Already have an account? <a href="/login">Login here</a>
+        </p>
+    </div>
+</div>
+
+{% endblock %}

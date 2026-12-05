@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}SmartTailor — Find Your Perfect Tailor{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<div class="hero-section fade-up">
+    <span class="hero-scissors">✂️</span>
+    <h1>SmartTailor</h1>
+    <p class="hero-sub">Connecting customers with skilled tailors. Discover, book, and review tailoring services near you.</p>
+    {% if session.get('user_id') %}
+        {% if session.get('user_role') == 'tailor' %}
+            <a href="/tailor/dashboard" class="btn btn-danger btn-lg me-2">Go to My Shop</a>
+        {% else %}
+            <a href="/customer/dashboard" class="btn btn-danger btn-lg me-2">Browse Tailors</a>
+            <a href="/my-appointments" class="btn btn-outline-secondary btn-lg" style="color:#ffffff;border-color:rgba(255,255,255,0.4)">My Appointments</a>
+        {% endif %}
+    {% else %}
+        <a href="/register" class="btn btn-danger btn-lg me-2">Get Started</a>
+        <a href="/login" class="btn btn-outline-secondary btn-lg" style="color:rgba(255, 255, 255, 0.966);border-color:rgba(255, 255, 255, 0.966)">Login</a>
+    {% endif %}
+</div>
+
+<!-- Features -->
+<div class="row g-4">
+    <div class="col-md-4 fade-up fade-up-1">
+        <div class="feature-card">
+            <span class="icon">🔍</span>
+            <h5>Discover Tailors</h5>
+            <p class="text-muted small">Browse profiles, compare services, and find the right tailor for your needs.</p>
+        </div>
+    </div>
+    <div class="col-md-4 fade-up fade-up-2">
+        <div class="feature-card">
+            <span class="icon">📅</span>
+            <h5>Book Appointments</h5>
+            <p class="text-muted small">Schedule slots online and get instant confirmation from your chosen tailor.</p>
+        </div>
+    </div>
+    <div class="col-md-4 fade-up fade-up-3">
+        <div class="feature-card">
+            <span class="icon">⭐</span>
+            <h5>Rate & Review</h5>
+            <p class="text-muted small">Share your experience and help the community find the best tailoring services.</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

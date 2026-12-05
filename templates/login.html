@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Login — SmartTailor{% endblock %}
+{% block content %}
+
+<div class="auth-wrapper">
+    <div class="auth-card fade-up">
+        <div class="auth-logo">✂️ SmartTailor</div>
+        <div class="auth-tagline">Welcome back! Please sign in</div>
+
+        <form method="POST" action="/login">
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" required placeholder="you@example.com">
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="Your password">
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Sign In</button>
+        </form>
+
+        <div class="divider">or</div>
+        <p class="text-center small text-muted mb-0">
+            Don't have an account? <a href="/register">Register here</a>
+        </p>
+    </div>
+</div>
+
+{% endblock %}

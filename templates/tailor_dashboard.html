@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}My Shop — SmartTailor{% endblock %}
+{% block content %}
+<div class="tailor-dashboard">
+
+<div class="page-header fade-up">
+    <div>
+        <h4>✂️ Welcome, {{ user_name }}!</h4>
+        <p class="text-muted mb-0 small">Manage your tailoring shop</p>
+    </div>
+    {% if shop %}
+        <a href="/tailor/appointments" class="btn btn-outline-danger btn-sm">📋 View Appointments</a>
+    {% endif %}
+</div>
+
+{% if shop %}
+<!-- Shop exists -->
+<div class="row g-4 fade-up">
+    <div class="col-md-5">
+        {% if shop['image_filename'] %}
+            <img src="/static/uploads/{{ shop['image_filename'] }}"
+                class="img-fluid rounded-lg shadow-sm w-100"
+                style="max-height:280px;object-fit:cover;" alt="Shop">
+        {% else %}
+            <div class="feature-card" style="height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;">✂️</div>
+        {% endif %}
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">{{ shop['shop_name'] }}</h4>
+                <p class="mb-2"><span class="text-muted small">📍 Location</span><br><strong>{{ shop['location'] }}</strong></p>
+                <p class="mb-3"><span class="text-muted small">📝 Description</span><br>{{ shop['description'] or 'No description added yet.' }}</p>
+                <hr>
+                <div class="d-flex gap-2">
+                    <a href="/tailor/edit-shop" class="btn btn-outline-danger btn-sm">Edit Shop</a>
+                    <a href="/tailor/appointments" class="btn btn-danger btn-sm">📋 Appointments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Work Gallery Section -->
+<div class="mt-4 fade-up">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">📸 Upload Work</h5>
+                    <p class="text-muted small mb-4">Showcase your best tailoring work to attract customers</p>
+                    
+                    <form method="POST" action="/tailor/add-work" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Work Image</label>
+                            <input type="file" name="image" class="form-control" accept="image/*" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description <span class="text-muted">(optional)</span></label>
+                            <textarea name="description" class="form-control" rows="3" 
+                                placeholder="e.g. Bridal saree with embroidery..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Upload</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <h5 class="mb-3">🎨 My Portfolio</h5>
+            {% if work_items %}
+            <div class="work-gallery">
+                {% for work in work_items %}
+                <div class="work-card fade-up">
+                    <div class="work-image-wrapper">
+                        <img src="/static/uploads/work/{{ work['image_filename'] }}" 
+                             alt="Work" class="work-image">
+                    </div>
+                    <div class="work-content">
+                        <p class="work-description">{{ work['description'] or 'No description' }}</p>
+                        <p class="work-date text-muted small">{{ work['created_at'][:10] }}</p>
+                        <form method="POST" action="/tailor/delete-work/{{ work['id'] }}" 
+                              style="display:inline;" 
+                              onsubmit="return confirm('Delete this work?')">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-secondary fade-up">
+                💡 No work uploaded yet. Start by adding photos of your best tailoring work!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- No shop yet -->
+<div class="card fade-up" style="max-width:600px;margin:0 auto;">
+    <div class="card-body p-4">
+        <h5 class="mb-1">📋 Register Your Shop</h5>
+        <p class="text-muted small mb-4">You haven't set up your shop profile yet. Fill in the details to get started!</p>
+
+        <form method="POST" action="/tailor/create-shop" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Shop Name</label>
+                <input type="text" name="shop_name" class="form-control" required placeholder="e.g. Rahul Fashion Studio">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Location / Address</label>
+                <input type="text" name="location" class="form-control" required placeholder="e.g. Kolhapur, Maharashtra">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Description <span class="text-muted">(optional)</span></label>
+                <textarea name="description" class="form-control" rows="3"
+                    placeholder="Tell customers about your specialties..."></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Shop Image <span class="text-muted">(optional)</span></label>
+                <input type="file" name="image" class="form-control" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Create Shop Profile</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+</div>
+
+{% endblock %}

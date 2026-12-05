@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}{{ shop['shop_name'] }} — SmartTailor{% endblock %}
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="/customer/dashboard">Browse Tailors</a></li>
+        <li class="breadcrumb-item active">{{ shop['shop_name'] }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+
+    <!-- LEFT col -->
+    <div class="col-md-5">
+
+        <!-- Image -->
+        {% if shop['image_filename'] %}
+            <img src="/static/uploads/{{ shop['image_filename'] }}"
+                class="img-fluid rounded-lg shadow-sm w-100 fade-up"
+                style="max-height:300px;object-fit:cover;" alt="Shop">
+        {% else %}
+            <div class="feature-card fade-up" style="height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;">✂️</div>
+        {% endif %}
+
+        <!-- Info card -->
+        <div class="card mt-3 fade-up">
+            <div class="card-body">
+                <h4>{{ shop['shop_name'] }}</h4>
+
+                {% if avg_rating %}
+                <p class="mb-1 rating-stars">
+                    {% for i in range(avg_rating | int) %}⭐{% endfor %}
+                    {% for i in range(5 - avg_rating | int) %}☆{% endfor %}
+                    <span class="text-muted small ms-1">{{ avg_rating }}/5 · {{ review_count }} review{{ 's' if review_count != 1 }}</span>
+                </p>
+                {% else %}
+                    <p class="text-muted small mb-1">No ratings yet</p>
+                {% endif %}
+
+                <p class="mb-1"><strong>📍</strong> {{ shop['location'] }}</p>
+                <p class="mb-1"><strong>👤</strong> {{ shop['tailor_name'] }}</p>
+                <hr>
+                <p class="text-muted small mb-0">{{ shop['description'] or 'No description provided.' }}</p>
+            </div>
+        </div>
+
+        <!-- Google Map -->
+        <div class="card mt-3 fade-up">
+            <div class="card-body p-3">
+                <h6 class="mb-2">📍 Shop Location</h6>
+                <div class="map-wrapper">
+                    <iframe
+                        width="100%" height="210" frameborder="0"
+                        scrolling="no" marginheight="0" marginwidth="0"
+                        loading="lazy"
+                        src="https://maps.google.com/maps?q={{ shop['location'] | replace(' ', '+') }}&output=embed">
+                    </iframe>
+                </div>
+                <div class="text-end mt-1">
+                    <a href="https://maps.google.com/maps?q={{ shop['location'] | replace(' ', '+') }}"
+                        target="_blank" class="small text-red">
+                        Open in Google Maps ↗
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT col -->
+    <div class="col-md-7">
+
+        {% if session.get('user_role') == 'customer' %}
+        <div class="card fade-up">
+            <div class="card-body p-4">
+                <h5 class="mb-3">📅 Book an Appointment</h5>
+                <form method="POST" action="/shop/{{ shop['id'] }}/book">
+                    <div class="mb-3">
+                        <label class="form-label">Select Date</label>
+                        <input type="date" name="date" class="form-control" required min="{{ today }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Time</label>
+                        <select name="time" class="form-select" required>
+                            <option value="">— Choose a time slot —</option>
+                            <option>9:00 AM</option><option>10:00 AM</option>
+                            <option>11:00 AM</option><option>12:00 PM</option>
+                            <option>2:00 PM</option><option>3:00 PM</option>
+                            <option>4:00 PM</option><option>5:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Notes <span class="text-muted">(optional)</span></label>
+                        <textarea name="notes" class="form-control" rows="3"
+                            placeholder="e.g. Blouse stitching, measurements will be provided..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+
+        {% elif session.get('user_role') == 'tailor' %}
+            <div class="alert alert-info fade-up">You are logged in as a tailor. Switch to a customer account to book appointments.</div>
+
+        {% else %}
+        <div class="card text-center fade-up">
+            <div class="card-body p-4">
+                <span style="font-size:3rem;">📅</span>
+                <h5 class="mt-3">Want to book an appointment?</h5>
+                <p class="text-muted small">Login or register as a customer to book.</p>
+                <a href="/login" class="btn btn-danger me-2">Login</a>
+                <a href="/register" class="btn btn-outline-secondary">Register</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- PORTFOLIO -->
+{% if work_items %}
+<hr class="mt-4" id="portfolio">
+<div class="mb-5">
+    <h5 class="mb-4">🎨 Work Portfolio</h5>
+    <div class="work-gallery">
+        {% for work in work_items %}
+        <div class="work-card fade-up">
+            <div class="work-image-wrapper">
+                <img src="/static/uploads/work/{{ work['image_filename'] }}" 
+                     alt="Work" class="work-image"
+                     data-bs-toggle="modal" data-bs-target="#workModal{{ work['id'] }}"
+                     style="cursor: pointer;">
+            </div>
+            <div class="work-content">
+                <p class="work-description">{{ work['description'] or 'No description' }}</p>
+                <p class="work-date text-muted small">{{ work['created_at'][:10] }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Image Modals -->
+{% for work in work_items %}
+<div class="modal fade" id="workModal{{ work['id'] }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Work Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="/static/uploads/work/{{ work['image_filename'] }}" 
+                     alt="Work" class="img-fluid rounded" style="max-height: 500px;">
+                <p class="mt-3">{{ work['description'] or 'No description' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- REVIEWS -->
+<hr class="mt-4" id="reviews">
+<div class="row g-4 mt-1">
+
+    <div class="col-md-7">
+        <h5>⭐ Customer Reviews</h5>
+
+        {% if reviews %}
+            {% for review in reviews %}
+            <div class="card mb-3 fade-up">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <strong>{{ review['customer_name'] }}</strong>
+                        <span class="text-muted small">{{ review['created_at'][:10] }}</span>
+                    </div>
+                    <div class="rating-stars my-1">
+                        {% for i in range(review['rating']) %}⭐{% endfor %}
+                        {% for i in range(5 - review['rating']) %}☆{% endfor %}
+                    </div>
+                    <p class="mb-0 text-muted small">{{ review['comment'] or 'No comment left.' }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state" style="padding:2rem 0;">
+                <span class="empty-icon" style="font-size:2rem;">💬</span>
+                <p>No reviews yet. Be the first!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-5">
+        {% if can_review %}
+        <div class="card fade-up">
+            <div class="card-body p-4">
+                <h5>✍️ Leave a Review</h5>
+                <form method="POST" action="/shop/{{ shop['id'] }}/review">
+                    <div class="mb-3">
+                        <label class="form-label">Your Rating</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {% for star in [5,4,3,2,1] %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                    name="rating" value="{{ star }}" id="star{{ star }}" required>
+                                <label class="form-check-label" for="star{{ star }}">{{ star }}⭐</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Comment <span class="text-muted">(optional)</span></label>
+                        <textarea name="comment" class="form-control" rows="3"
+                            placeholder="Share your experience..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">Submit Review</button>
+                </form>
+            </div>
+        </div>
+
+        {% elif session.get('user_role') == 'customer' and already_reviewed %}
+            <div class="alert alert-success fade-up">✅ You've already reviewed this shop. Thank you!</div>
+        {% elif session.get('user_role') == 'customer' %}
+            <div class="alert alert-secondary fade-up">💡 You can leave a review after your appointment is confirmed.</div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartTailor{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/">✂️ Smart<span>Tailor</span></a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+
+                {% if session.get('user_id') %}
+                    {% if session.get('user_role') == 'customer' %}
+                        <li class="nav-item"><a class="nav-link" href="/customer/dashboard">🔍 Browse Tailors</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/my-appointments">📅 My Appointments</a></li>
+                    {% elif session.get('user_role') == 'tailor' %}
+                        <li class="nav-item"><a class="nav-link" href="/tailor/dashboard">🏪 My Shop</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/tailor/appointments">📋 Appointments</a></li>
+                    {% endif %}
+                    <li class="nav-item ms-lg-2">
+                        <span class="nav-link text-muted small">Hello, <strong>{{ session.get('user_name') }}</strong></span>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a href="/login" class="btn btn-outline-secondary btn-sm me-1">Login</a></li>
+                    <li class="nav-item"><a href="/register" class="btn btn-danger btn-sm">Register</a></li>
+                {% endif %}
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="container mt-4">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show fade-up" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <div class="container">
+        ✂️ SmartTailor &nbsp;·&nbsp; Connecting customers with skilled tailors &nbsp;·&nbsp; Academic Year 2025–26
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
