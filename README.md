@@ -5,6 +5,13 @@ shops and connect with tailors. Customers can browse shop profiles, book
 appointments, and share reviews. Tailors can manage their shop and appointment
 requests and showcase examples of their work.
 
+## Live demo
+
+[Open SmartTailor](https://smarttailor-seven.vercel.app)
+
+This Vercel demo uses temporary local storage for its SQLite database and
+uploaded images. Data may be lost when the serverless function restarts.
+
 ## Features
 
 - Separate customer and tailor accounts with login and registration
