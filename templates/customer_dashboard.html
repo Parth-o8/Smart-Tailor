@@ -31,7 +31,7 @@
 
             {% if shop['image_filename'] %}
                 <div style="overflow:hidden;">
-                    <img src="/static/uploads/{{ shop['image_filename'] }}"
+                    <img src="{{ url_for('uploaded_file', filename=shop['image_filename']) }}"
                         class="card-img-top" alt="Shop Image">
                 </div>
             {% else %}

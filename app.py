@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 from datetime import date
@@ -8,9 +8,32 @@ from models.db import init_db, add_reviews_table, add_work_gallery_table, get_db
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY') or os.urandom(32)
 
-UPLOAD_FOLDER = 'static/uploads'
+app.config['VERCEL'] = bool(os.environ.get('VERCEL'))
+
+if app.config['VERCEL']:
+    UPLOAD_FOLDER = os.path.join('/tmp', 'smarttailor-uploads')
+else:
+    UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+
+@app.route('/uploads/<path:filename>')
+def uploaded_file(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+
+_db_initialized = False
+
+
+@app.before_request
+def initialize_database():
+    global _db_initialized
+    if not _db_initialized:
+        init_db()
+        add_reviews_table()
+        add_work_gallery_table()
+        _db_initialized = True
 
 
 # -----------------------------------------------

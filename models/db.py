@@ -1,6 +1,11 @@
+import os
 import sqlite3
 
-DATABASE = 'database.db'
+DATABASE = (
+    os.path.join('/tmp', 'smarttailor.db')
+    if os.environ.get('VERCEL')
+    else 'database.db'
+)
 
 
 def get_db():

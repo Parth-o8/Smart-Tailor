@@ -33,7 +33,7 @@
                 <div class="mb-3">
                     <label class="form-label">Current Image</label>
                     <div>
-                        <img src="/static/uploads/{{ shop['image_filename'] }}" alt="Shop Image" class="img-fluid rounded" style="max-height:250px;">
+                        <img src="{{ url_for('uploaded_file', filename=shop['image_filename']) }}" alt="Shop Image" class="img-fluid rounded" style="max-height:250px;">
                     </div>
                 </div>
             {% endif %}

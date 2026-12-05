@@ -18,7 +18,7 @@
 <div class="row g-4 fade-up">
     <div class="col-md-5">
         {% if shop['image_filename'] %}
-            <img src="/static/uploads/{{ shop['image_filename'] }}"
+            <img src="{{ url_for('uploaded_file', filename=shop['image_filename']) }}"
                 class="img-fluid rounded-lg shadow-sm w-100"
                 style="max-height:280px;object-fit:cover;" alt="Shop">
         {% else %}
@@ -73,7 +73,7 @@
                 {% for work in work_items %}
                 <div class="work-card fade-up">
                     <div class="work-image-wrapper">
-                        <img src="/static/uploads/work/{{ work['image_filename'] }}" 
+                        <img src="{{ url_for('uploaded_file', filename='work/' + work['image_filename']) }}"
                              alt="Work" class="work-image">
                     </div>
                     <div class="work-content">
